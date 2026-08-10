@@ -1,0 +1,28 @@
+rag_chatbot/
+├── src/
+│   └── rag_chatbot/
+│       ├── __init__.py
+│       ├── __main__.py
+│       ├── ingestion/
+│       │   ├── __init__.py
+│       │   ├── loaders.py        # ler PDF, TXT, XML
+│       │   └── chunking.py       # dividir texto em chunks
+│       ├── embeddings/
+│       │   ├── __init__.py
+│       │   └── embedder.py       # sentence-transformers
+│       ├── retrieval/
+│       │   ├── __init__.py
+│       │   └── vector_store.py   # Chroma/FAISS
+│       ├── generation/
+│       │   ├── __init__.py
+│       │   └── llm.py            # chamada ao modelo de resposta
+│       ├── api/
+│       │   ├── __init__.py
+│       │   └── routes.py         # se for expor como FastAPI
+│       └── config.py
+├── tests/
+├── data/
+│   └── documents/     # PDFs/TXT/XML de teste
+├── .gitignore
+├── pyproject.toml
+└── README.md
