@@ -1,11 +1,14 @@
-from config import chunk_size, overlap
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-def chunk_text(text: str) -> list:
-    text_spliter = RecursiveCharacterTextSplitter(
-        chunk_size=chunk_size,
-        chunk_overlap=overlap
-    )
-    
-    return text_spliter.split_text(text)
 
+class TextChunker:
+    def __init__(self, chunk_size, overlap):
+        self.chunk_size = chunk_size
+        self.overlap = overlap
+
+    def chunk_text(self, txt: str) -> list:
+        text_splitter = RecursiveCharacterTextSplitter(
+            chunk_size=self.chunk_size, chunk_overlap=self.overlap
+        )
+
+        return text_splitter.split_text(txt)

@@ -1,28 +1,30 @@
-from config import model_name, model_url
 import requests
 
-def build_payload(msg: str) -> dict:
-    return {
-        "model": model_name,
-        "messages": [
-            {
-                "role": "user",
-                "content": msg
-            }
-        ],
-        "stream": False
-    }
 
-def call_llm(payload: dict) -> dict:
-    response = requests.post(model_url, json=payload)
+class LLMError(Exception):
+    def __init__(self, status_code: int, details: str):
+        self.status_code = status_code
+        self.details = details
+        super().__init__(f"LLM call failed ({status_code}): {details}")
 
-    if response.status_code != 200:
+
+class LLM:
+    def __init__(self, model_name, model_url):
+        self.name = model_name
+        self.url = model_url
+
+    def build_payload(self, msg: str):
         return {
-            "Error": response.status_code,
-            "Details": response.text
+            "model": self.name,
+            "messages": [{"role": "user", "content": msg}],
+            "stream": False,
         }
-    
-    data = response.json()
-    return {
-        "response": data["message"]["content"]
-    }
+
+    def call_llm(self, payload: dict) -> str:
+        response = requests.post(self.url, json=payload)
+
+        if response.status_code != 200:
+            raise LLMError(response.status_code, response.text)
+
+        data = response.json()
+        return data["message"]["content"]

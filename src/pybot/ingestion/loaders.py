@@ -1,38 +1,65 @@
 from docx import Document
-from pypdf import PdfReader 
 from fastapi import UploadFile
-
-def extract_from_pdf(file: UploadFile) -> str:
-    reader = PdfReader(file.file)
-    text = ""
-
-    for i in range(len(reader.pages)):
-        page = reader.pages[i]
-        text += page.extract_text()
-
-    return text
-
-def extract_from_docx(file: UploadFile) -> str:
-    reader = Document(file.file)
-    text = ""
-
-    for i in range(len(reader.paragraphs)):
-        paragraph = reader.paragraphs[i].text
-        text += paragraph
-
-    return text
-
-async def extract_from_txt(file: UploadFile) -> str:
-    raw = await file.read()
-    return raw.decode("utf-8")
+from pypdf import PdfReader
 
 
-async def read_file(file: UploadFile) -> str:
-    extension = file.content_type
+class UnsupportedFileTypeError(Exception):
+    def __init__(self, content_type: str | None):
+        self.content_type = content_type
+        super().__init__(f"Unsupported file type: {content_type}")
 
-    if extension == "application/pdf":
-        return extract_from_pdf(file)
-    if extension == "application/docx":
-        return extract_from_docx(file)
-    else:
-        return await extract_from_txt(file)
+
+SUPPORTED_TYPES = {
+    "application/pdf",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/docx",
+    "text/plain",
+}
+
+
+class TextExtractor:
+    def __init__(self, file: UploadFile):
+        self.file = file
+
+    def extract_from_pdf(self) -> str:
+        reader = PdfReader(self.file.file)
+        text = ""
+
+        for i in range(len(reader.pages)):
+            page = reader.pages[i]
+            text += page.extract_text() + "\n"
+
+        return text.strip()
+
+    def extract_from_docx(self) -> str:
+        reader = Document(self.file.file)
+        text = ""
+
+        for i in range(len(reader.paragraphs)):
+            paragraph = reader.paragraphs[i].text
+            text += paragraph + "\n"
+
+        return text.strip()
+
+    def extract_from_txt(self) -> str:
+        raw = self.file.file.read()
+        try:
+            return raw.decode("utf-8")
+        except UnicodeDecodeError:
+            raise UnsupportedFileTypeError(self.file.content_type)
+
+    def read_file(self) -> str:
+        extension = self.file.content_type
+
+        if extension not in SUPPORTED_TYPES:
+            raise UnsupportedFileTypeError(self.file.content_type)
+
+        if extension == "application/pdf":
+            return self.extract_from_pdf()
+        elif extension in [
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/docx",
+        ]:
+            return self.extract_from_docx()
+        else:
+            return self.extract_from_txt()
