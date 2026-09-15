@@ -1,1 +1,1 @@
-# python is cool as fuck
+# python is cool
